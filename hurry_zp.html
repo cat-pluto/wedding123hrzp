@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="referrer" content="no-referrer">
+    
+    <title>郑鹏&胡蓉的婚礼邀请</title>
+    
+    <!-- 微信分享配置 -->
+    <meta property="og:title" content="郑鹏&胡蓉的婚礼邀请">
+    <!-- 添加描述文字显示在卡片空白处 -->
+    <meta property="og:description" content="2026年2月10日｜诚邀您见证幸福时刻">
+    <meta property="og:image" content="https://images1.ai-ranch.com/test/app/cowface/cowface/fm.png?v=7">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1900">
+    <meta property="og:type" content="website">
+    
+    <!-- 微信专用 -->
+    <meta itemprop="name" content="郑鹏&胡蓉的婚礼邀请">
+    <meta itemprop="description" content="2026年2月10日 诚邀您见证幸福时刻">
+    <meta itemprop="image" content="https://images1.ai-ranch.com/test/app/cowface/cowface/fm.png?v=7">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+        
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: #FAF8F3;
+            color: #4A4A4A;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .font-display { font-family: 'Playfair Display', serif; }
+        .beige-gradient { background: linear-gradient(135deg, #FAF8F3 0%, #F2EFE9 100%); }
+        
+        .hero-section {
+            min-height: 45vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 60px 24px 40px;
+        }
+        
+        .date-divider { width: 60px; height: 1px; background: #D4AF37; margin: 20px auto; }
+        .gold-text { color: #D4AF37; }
+        
+        .video-section { padding: 0 20px 40px; background: #FAF8F3; }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 375px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .video-wrapper {
+            position: relative;
+            height: 65vh;
+            max-height: 600px;
+            background: #1a1a1a;
+        }
+        
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #1a1a1a;
+            display: block;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+        }
+        
+        .loading-overlay.show { display: flex; }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(212,175,55,0.3);
+            border-top-color: #D4AF37;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .loading-text { color: #D4AF37; font-size: 12px; margin-top: 12px; }
+        
+        .retry-btn {
+            margin-top: 16px;
+            padding: 8px 20px;
+            background: #D4AF37;
+            color: #000;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .retry-btn.show { display: block; }
+        
+        .video-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.4) 100%);
+        }
+        
+        .center-play {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        
+        .center-play:active { transform: translate(-50%, -50%) scale(0.95); }
+        .center-play.hidden { opacity: 0; pointer-events: none; }
+        
+        .bottom-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+            background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            padding: 8px 0;
+            margin-bottom: 4px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .progress-track {
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #D4AF37;
+            border-radius: 2px;
+            width: 0%;
+            position: relative;
+        }
+        
+        .progress-handle {
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #D4AF37;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .progress-bar:active .progress-handle { opacity: 1; }
+        
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+        
+        .control-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            font-size: 12px;
+        }
+        
+        .time-text {
+            color: rgba(255,255,255,0.9);
+            font-size: 11px;
+            margin-left: 8px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            background: #F2EFE9;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 首页信息 -->
+    <section class="hero-section beige-gradient">
+        <p class="text-stone-500 text-xs tracking-[0.4em] mb-4 uppercase">Wedding Invitation</p>
+        <h1 class="font-display text-2xl text-stone-800 mb-2 tracking-wide">
+            郑鹏 <span class="gold-text italic">&</span> 胡蓉
+        </h1>
+        <div class="date-divider"></div>
+        <div class="space-y-2 mb-6">
+            <p class="text-2xl text-stone-700 font-light">2026年2月11日</p>
+            <p class="text-sm text-stone-500">星期三 · 下午14:00</p>
+            <p class="text-xs text-stone-400">乙巳年农历腊月二十四</p>
+        </div>
+        <div class="max-w-xs mx-auto">
+            <p class="text-stone-600 text-sm leading-relaxed">
+                对门场村<br>
+                <span class="text-xs text-stone-400">瓮安县猴场镇</span>
+            </p>
+        </div>
+        <div class="mt-8 animate-bounce">
+            <svg class="w-5 h-5 text-stone-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- 视频区域 -->
+    <section class="video-section">
+        <div class="video-container no-select" id="videoContainer">
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner"></div>
+                <div class="loading-text">视频加载中...</div>
+                <button class="retry-btn" id="retryBtn" onclick="reloadVideo()">重新加载</button>
+            </div>
+            
+            <div class="video-wrapper">
+                <!-- 更新为压缩后的视频 -->
+                <video id="weddingVideo" 
+                       preload="auto"
+                       playsinline
+                       webkit-playsinline
+                       x5-playsinline
+                       muted
+                >
+                    <source src="https://images1.ai-ranch.com/test/app/cowface/cowface/zp.mp4" type="video/mp4">
+                </video>
+                
+                <div class="video-overlay" id="videoOverlay" onclick="toggleControls()">
+                    <div class="center-play" id="playBtn" onclick="playVideo(event)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#1a1a1a" style="margin-left: 2px;">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </div>
+                    
+                    <div class="bottom-controls" id="controls" style="opacity: 0;">
+                        <div class="progress-bar" id="progressBar" onclick="seek(event)">
+                            <div class="progress-track">
+                                <div class="progress-fill" id="progress">
+                                    <div class="progress-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <div style="display: flex; align-items: center;">
+                                <div class="control-btn" onclick="togglePlay(event)">
+                                    <span id="playIcon">▶</span>
+                                    <span id="pauseIcon" style="display: none;">⏸</span>
+                                </div>
+                                <span class="time-text">
+                                    <span id="cur">0:00</span> / <span id="dur">0:00</span>
+                                </span>
+                            </div>
+                            <div class="control-btn" onclick="toggleMute(event)">
+                                <span id="volIcon">🔇</span>
+                                <span id="muteIcon" style="display: none;">🔊</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px; color: #999; font-size: 12px;">
+            <p>点击右上角 · 分享给好友</p>
+        </div>
+    </section>
+
+    <footer id="pageFooter">
+        <p class="font-display text-lg text-stone-400 mb-1">Z & H</p>
+        <p>诚邀您见证我们的幸福时刻</p>
+    </footer>
+
+    <script>
+        const video = document.getElementById('weddingVideo');
+        const playBtn = document.getElementById('playBtn');
+        const controls = document.getElementById('controls');
+        const progress = document.getElementById('progress');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const cur = document.getElementById('cur');
+        const dur = document.getElementById('dur');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        
+        let hasPlayed = false;
+        
+        video.addEventListener('waiting', () => loadingOverlay.classList.add('show'));
+        video.addEventListener('playing', () => loadingOverlay.classList.remove('show'));
+        video.addEventListener('error', () => {
+            loadingOverlay.classList.add('show');
+            document.getElementById('retryBtn').classList.add('show');
+        });
+        
+        function playVideo(e) {
+            e.stopPropagation();
+            video.play().then(() => {
+                playBtn.classList.add('hidden');
+                controls.style.opacity = '1';
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+                hasPlayed = true;
+                
+                if (video.muted) {
+                    setTimeout(() => { video.muted = false; updateMuteIcon(); }, 300);
+                }
+                
+                setTimeout(() => {
+                    if (!video.paused) controls.style.opacity = '0';
+                }, 3000);
+                
+                setTimeout(() => {
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                }, 100);
+            }).catch(() => {
+                video.muted = true;
+                video.play();
+            });
+        }
+        
+        function togglePlay(e) {
+            e.stopPropagation();
+            if (video.paused) {
+                video.play();
+                playBtn.classList.add('hidden');
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+            } else {
+                video.pause();
+                playBtn.classList.remove('hidden');
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+            }
+        }
+        
+        function toggleControls() {
+            if (controls.style.opacity === '1') {
+                controls.style.opacity = '0';
+            } else {
+                controls.style.opacity = '1';
+                if (!video.paused) setTimeout(() => controls.style.opacity = '0', 3000);
+            }
+        }
+        
+        function seek(e) {
+            e.stopPropagation();
+            const rect = e.currentTarget.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            video.currentTime = pos * video.duration;
+        }
+        
+        function toggleMute(e) {
+            e.stopPropagation();
+            video.muted = !video.muted;
+            updateMuteIcon();
+        }
+        
+        function updateMuteIcon() {
+            document.getElementById('volIcon').style.display = video.muted ? 'block' : 'none';
+            document.getElementById('muteIcon').style.display = video.muted ? 'none' : 'block';
+        }
+        
+        function reloadVideo() {
+            video.load();
+            setTimeout(() => video.play().catch(() => {}), 500);
+        }
+        
+        video.addEventListener('loadedmetadata', () => {
+            dur.textContent = format(video.duration);
+            loadingOverlay.classList.remove('show');
+        });
+        
+        video.addEventListener('timeupdate', () => {
+            if (video.duration) {
+                progress.style.width = (video.currentTime / video.duration * 100) + '%';
+                cur.textContent = format(video.currentTime);
+            }
+        });
+        
+        video.addEventListener('ended', () => {
+            playBtn.classList.remove('hidden');
+            playIcon.style.display = 'block';
+            pauseIcon.style.display = 'none';
+            controls.style.opacity = '1';
+        });
+        
+        function format(s) {
+            if (!s) return '0:00';
+            const m = Math.floor(s / 60);
+            const sec = Math.floor(s % 60);
+            return m + ':' + (sec < 10 ? '0' : '') + sec;
+        }
+        
+        video.load();
+    </script>
+</body>
+</html>
